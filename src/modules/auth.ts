@@ -12,14 +12,16 @@ const router = Router();
 
 const loginLimiter = rateLimit({ windowMs: 10 * 60_000, max: 20 });
 
-const loginSchema = z.object({
-  body: z.object({ email: z.string().email(), password: z.string().min(6) }),
+// لاحظ هنا: شلنا كلمة body من جوات الـ z.object
+const loginSchema = z.object({ 
+  email: z.string().email(), 
+  password: z.string().min(6) 
 });
 
 router.post(
   "/login",
   loginLimiter,
-  validate(loginSchema),
+  validate({ body: loginSchema }), // وهون غلفناها بالـ body
   asyncWrap(async (req, res) => {
     const { email, password } = req.body;
     const user = await prisma.user.findUnique({ where: { email } });
