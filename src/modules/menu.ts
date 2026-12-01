@@ -25,26 +25,25 @@ router.get(
   })
 );
 
+// شلنا body من هون
 const itemSchema = z.object({
-  body: z.object({
-    categoryId: z.string(),
-    nameAr: z.string().min(1),
-    nameEn: z.string().min(1),
-    descAr: z.string().optional(),
-    descEn: z.string().optional(),
-    price: z.coerce.number().positive(),
-    imageUrl: z.string().url().optional(),
-    isAvailable: z.boolean().optional(),
-    isFeatured: z.boolean().optional(),
-    sortOrder: z.number().int().optional(),
-  }),
+  categoryId: z.string(),
+  nameAr: z.string().min(1),
+  nameEn: z.string().min(1),
+  descAr: z.string().optional(),
+  descEn: z.string().optional(),
+  price: z.coerce.number().positive(),
+  imageUrl: z.string().url().optional(),
+  isAvailable: z.boolean().optional(),
+  isFeatured: z.boolean().optional(),
+  sortOrder: z.number().int().optional(),
 });
 
 router.post(
   "/",
   requireAuth,
   requireAdmin,
-  validate(itemSchema),
+  validate({ body: itemSchema }), // وهون غلفناها
   asyncWrap(async (req, res) => {
     const item = await prisma.menuItem.create({ data: req.body });
     return created(res, item);
@@ -55,7 +54,7 @@ router.put(
   "/:id",
   requireAuth,
   requireAdmin,
-  validate({ ...itemSchema, params: z.object({ id: z.string() }) }),
+  validate({ body: itemSchema, params: z.object({ id: z.string() }) }), // وهون
   asyncWrap(async (req, res) => {
     const exists = await prisma.menuItem.findUnique({ where: { id: req.params.id } });
     if (!exists) throw new AppError("Item not found", 404, "NOT_FOUND");
