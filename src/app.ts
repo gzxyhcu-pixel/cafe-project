@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import path from "path"; 
 import { errorHandler } from "./lib/errors";
 import authRoutes from "./modules/auth";
 import categoryRoutes from "./modules/categories";
@@ -11,9 +12,14 @@ import messageRoutes from "./modules/messages";
 
 export const app = express();
 
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: false, 
+}));
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
+
+// 🔥 السطرين هدول هني اللي كانوا ناقصين عشان يعرض الواجهة
+app.use(express.static(path.join(__dirname, "../public"))); 
 
 app.get("/health", (_req, res) => res.json({ ok: true, ts: new Date().toISOString() }));
 
