@@ -12,21 +12,20 @@ const router = Router();
 
 const spamGuard = rateLimit({ windowMs: 10 * 60_000, max: 5 });
 
+// شلنا body
 const createSchema = z.object({
-  body: z.object({
-    customerName: z.string().min(2).max(80),
-    phone: z.string().min(6).max(20),
-    email: z.string().email().optional(),
-    partySize: z.number().int().min(1).max(20),
-    reservationAt: z.coerce.date(),
-    note: z.string().max(500).optional(),
-  }),
+  customerName: z.string().min(2).max(80),
+  phone: z.string().min(6).max(20),
+  email: z.string().email().optional(),
+  partySize: z.number().int().min(1).max(20),
+  reservationAt: z.coerce.date(),
+  note: z.string().max(500).optional(),
 });
 
 router.post(
   "/",
   spamGuard,
-  validate(createSchema),
+  validate({ body: createSchema }), // غلفناها
   asyncWrap(async (req, res) => {
     const { reservationAt, partySize } = req.body;
 
