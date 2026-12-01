@@ -19,21 +19,20 @@ router.get(
   })
 );
 
+// هون شلنا كلمة body من جوات الـ z.object
 const upsertSchema = z.object({
-  body: z.object({
-    nameAr: z.string().min(1),
-    nameEn: z.string().min(1),
-    slug: z.string().min(1).regex(/^[a-z0-9-]+$/),
-    sortOrder: z.number().int().optional(),
-    isActive: z.boolean().optional(),
-  }),
+  nameAr: z.string().min(1),
+  nameEn: z.string().min(1),
+  slug: z.string().min(1).regex(/^[a-z0-9-]+$/),
+  sortOrder: z.number().int().optional(),
+  isActive: z.boolean().optional(),
 });
 
 router.post(
   "/",
   requireAuth,
   requireAdmin,
-  validate(upsertSchema),
+  validate({ body: upsertSchema }), // وهون غلفناها بالـ body
   asyncWrap(async (req, res) => {
     const cat = await prisma.category.create({ data: req.body });
     return created(res, cat);
@@ -44,7 +43,7 @@ router.put(
   "/:id",
   requireAuth,
   requireAdmin,
-  validate({ ...upsertSchema, params: z.object({ id: z.string() }) }),
+  validate({ body: upsertSchema, params: z.object({ id: z.string() }) }),
   asyncWrap(async (req, res) => {
     const exists = await prisma.category.findUnique({ where: { id: req.params.id } });
     if (!exists) throw new AppError("Category not found", 404, "NOT_FOUND");
